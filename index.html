@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUBG MOBILE: TACTICAL MEDIC 112 — Первая помощь пострадавшему (11 класс)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@600;700&family=Teko:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. ПЕРЕМЕННЫЕ И ТАКТИЧЕСКАЯ ПАЛИТРА PUBG MOBILE (RANKED HARDCORE)
+       ========================================================================== */
+    :root {
+      --bg-void: #0e1115;
+      --bg-steel: #161b22;
+      --bg-armor: #1f2630;
+      --bg-armor-hover: #293240;
+
+      --pubg-gold: #f2a900;
+      --pubg-gold-light: #ffd166;
+      --pubg-gold-glow: rgba(242, 169, 0, 0.42);
+
+      --pubg-red: #e63946;
+      --pubg-red-glow: rgba(230, 57, 70, 0.45);
+
+      --pubg-cyan: #00d2ff;
+      --pubg-cyan-glow: rgba(0, 210, 255, 0.38);
+
+      --pubg-green: #00e676;
+      --pubg-green-glow: rgba(0, 230, 118, 0.35);
+
+      --text-primary: #f4f6f9;
+      --text-secondary: #9aa6b8;
+      --border-tac: rgba(255, 255, 255, 0.14);
+
+      --font-pubg: "Oswald", "Teko", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 88% 10%, rgba(242, 169, 0, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 12% 88%, rgba(0, 210, 255, 0.1) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      transition: box-shadow 0.25s ease;
+    }
+
+    body.danger-flash {
+      box-shadow: inset 0 0 95px 28px rgba(230, 57, 70, 0.78);
+    }
+
+    /* ==========================================================================
+       2. ВЕРХНИЙ БОЕВОЙ HUD (ЛОГОТИП, ШЕВРОН РАНГА, ТАЙМЕР ЗОНЫ, ОЧКИ)
+       ========================================================================== */
+    .ranked-hud {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: rgba(14, 17, 21, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--pubg-gold);
+      padding: 0.5rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 6px 26px rgba(0, 0, 0, 0.75);
+    }
+
+    .hud-logo-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .logo-title-block {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .logo-main-text {
+      font-family: var(--font-pubg);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 10%, var(--pubg-gold) 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-sub-text {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--pubg-cyan);
+      letter-spacing: 0.08em;
+    }
+
+    /* Индикатор этапов */
+    .hud-nav-pills {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.28rem 0.55rem;
+      border-radius: 4px;
+      background: var(--bg-armor);
+      border: 1px solid var(--border-tac);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .nav-pill.active {
+      border-color: var(--pubg-gold);
+      color: var(--pubg-gold);
+      background: rgba(242, 169, 0, 0.14);
+      box-shadow: 0 0 10px rgba(242, 169, 0, 0.25);
+    }
+
+    .nav-pill.done {
+      border-color: var(--pubg-green);
+      color: var(--pubg-green);
+      background: rgba(0, 230, 118, 0.12);
+    }
+
+    /* Правая телеметрия: Ранг + Очки + Синяя зона */
+    .hud-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .rank-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-tac);
+      padding: 0.24rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .rank-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .rank-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .rank-name {
+      font-family: var(--font-pubg);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--pubg-gold);
+      letter-spacing: 0.04em;
+    }
+
+    .zone-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+      background: rgba(0, 210, 255, 0.1);
+      border: 1px solid var(--pubg-cyan);
+      color: var(--pubg-cyan);
+      padding: 0.34rem 0.65rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .score-widget {
+      background: linear-gradient(135deg, rgba(242, 169, 0, 0.22), rgba(242, 169, 0, 0.08));
+      border: 1.5px solid var(--pubg-gold);
+      color: var(--pubg-gold-light);
+      padding: 0.32rem 0.75rem;
+      border-radius: 6px;
+      font-family: var(--font-pubg);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       3. ВСПЛЫВАЮЩИЙ КИЛЛ-ФИД СОБЫТИЙ
+       ========================================================================== */
+    .killfeed-container {
+      position: fixed;
+      top: 72px;
+      right: 14px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      pointer-events: none;
+      max-width: 350px;
+    }
+
+    .kf-item {
+      background: rgba(14, 17, 21, 0.95);
+      border: 1px solid var(--border-tac);
+      border-left: 4px solid var(--pubg-gold);
+      padding: 0.5rem 0.8rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      animation: kfSlide 0.25s ease forwards;
+    }
+
+    .kf-item.good { border-left-color: var(--pubg-green); }
+    .kf-item.bad  { border-left-color: var(--pubg-red); }
+
+    @keyframes kfSlide {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ==========================================================================
+       4. КОНТЕЙНЕР ЭКРАНОВ И ДВУХШАГОВАЯ СТРУКТУРА (БРИФИНГ -> СИМУЛЯЦИЯ)
+       ========================================================================== */
+    .main-container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.15rem 1rem 5rem;
+      flex: 1;
+    }
+
+    .stage-screen {
+      display: none;
+      animation: stageAppear 0.3s ease forwards;
+    }
+
+    .stage-screen.active {
+      display: block;
+    }
+
+    @keyframes stageAppear {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .phase-switch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--pubg-gold);
+      padding-left: 0.9rem;
+    }
+
+    .stage-overtitle {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--pubg-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stage-headline {
+      font-family: var(--font-pubg);
+      font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+
+    .phase-tabs {
+      display: flex;
+      gap: 0.45rem;
+      background: var(--bg-steel);
+      padding: 0.35rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-tac);
+    }
+
+    .phase-tab-btn {
+      font-family: var(--font-pubg);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.45rem 0.9rem;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .phase-tab-btn.active {
+      background: var(--pubg-gold);
+      color: #0e1115;
+    }
+
+    /* Карточка Тактического Брифинга (Инфографика) */
+    .briefing-panel {
+      background: var(--bg-steel);
+      border: 1.5px solid rgba(242, 169, 0, 0.45);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .briefing-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-tac);
+    }
+
+    .tag-intel {
+      background: rgba(0, 210, 255, 0.14);
+      border: 1px solid var(--pubg-cyan);
+      color: var(--pubg-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.24rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .infographic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .info-block {
+      background: var(--bg-armor);
+      border: 1px solid var(--border-tac);
+      border-top: 3px solid var(--pubg-gold);
+      border-radius: 8px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .info-block.red-accent { border-top-color: var(--pubg-red); }
+    .info-block.cyan-accent { border-top-color: var(--pubg-cyan); }
+    .info-block.green-accent { border-top-color: var(--pubg-green); }
+
+    .info-num {
+      font-family: var(--font-pubg);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--pubg-gold);
+      letter-spacing: 0.03em;
+    }
+
+    .info-block.red-accent .info-num { color: var(--pubg-red); }
+    .info-block.cyan-accent .info-num { color: var(--pubg-cyan); }
+    .info-block.green-accent .info-num { color: var(--pubg-green); }
+
+    .info-text {
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .highlight-digit {
+      display: inline-block;
+      background: rgba(242, 169, 0, 0.18);
+      color: var(--pubg-gold-light);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      padding: 0.05rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    /* Панель Боевой Симуляции */
+    .sim-panel {
+      display: none;
+      background: var(--bg-steel);
+      border: 1.5px solid var(--pubg-cyan);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .sim-panel.active {
+      display: block;
+    }
+
+    /* Тактические кнопки */
+    .btn-gold {
+      background: linear-gradient(180deg, #f7b81e 0%, #d48e00 100%);
+      color: #0e1115;
+      border: 1.5px solid #ffe082;
+      border-radius: 6px;
+      padding: 0.8rem 1.4rem;
+      font-family: var(--font-pubg);
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 18px var(--pubg-gold-glow);
+      transition: transform 0.15s, filter 0.15s, opacity 0.2s;
+      min-height: 48px;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-tac {
+      background: var(--bg-armor);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-tac);
+      border-radius: 6px;
+      padding: 0.72rem 1rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.15s;
+      min-height: 46px;
+    }
+
+    .btn-tac:hover:not(:disabled) {
+      border-color: var(--pubg-gold);
+      background: var(--bg-armor-hover);
+    }
+
+    .btn-tac.correct {
+      border-color: var(--pubg-green);
+      background: rgba(0, 230, 118, 0.16);
+    }
+
+    .btn-tac.wrong {
+      border-color: var(--pubg-red);
+      background: rgba(230, 57, 70, 0.2);
+    }
+
+    /* ==========================================================================
+       5. СПЕЦИАЛЬНЫЕ ИГРОВЫЕ МЕХАНИКИ ПО ЭТАПАМ
+       ========================================================================== */
+    /* Этап 0: Интерактивная SVG-сцена ДТП */
+    .dtp-scene-wrap {
+      position: relative;
+      background: #0b0e12;
+      border: 2px solid var(--border-tac);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 0.85rem;
+    }
+
+    .hazard-marker {
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .hazard-marker:hover {
+      opacity: 0.9;
+    }
+
+    /* Этап 1: Сортировка в Красной зоне */
+    .squad-triage-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .fighter-card {
+      background: var(--bg-armor);
+      border: 1.5px solid var(--border-tac);
+      border-radius: 8px;
+      padding: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      position: relative;
+    }
+
+    .fighter-card:hover:not(.picked) {
+      border-color: var(--pubg-gold);
+      transform: translateY(-2px);
+    }
+
+    .fighter-card.picked {
+      border-color: var(--pubg-green);
+      background: rgba(0, 230, 118, 0.12);
+      cursor: default;
+    }
+
+    .hp-mini-track {
+      height: 8px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+
+    .hp-mini-fill {
+      height: 100%;
+      background: var(--pubg-red);
+    }
+
+    /* Этап 2: Манекен кровотечения и Колесо медицины */
+    .bleed-sim-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    .mannequin-box {
+      background: #0b0e12;
+      border: 1.5px solid var(--pubg-red);
+      border-radius: 10px;
+      padding: 0.65rem;
+      text-align: center;
+    }
+
+    .loot-wheel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.65rem;
+    }
+
+    .loot-card-btn {
+      background: var(--bg-armor);
+      border: 1.5px solid var(--border-tac);
+      border-radius: 8px;
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s;
+    }
+
+    .loot-card-btn:hover:not(:disabled) {
+      border-color: var(--pubg-gold);
+      background: var(--bg-armor-hover);
+      transform: translateY(-2px);
+    }
+
+    .loot-card-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Этап 3: Ритм-симулятор СЛР + Фильтр лута при ожоге */
+    .sim3-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+
+    .cpr-pad-box {
+      background: var(--bg-armor);
+      border: 1.5px solid var(--pubg-red);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .cpr-click-target {
+      width: 124px;
+      height: 124px;
+      margin: 0.75rem auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 57, 70, 0.35), rgba(14, 17, 21, 0.95));
+      border: 3px solid var(--pubg-red);
+      color: #fff;
+      font-family: var(--font-pubg);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px var(--pubg-red-glow);
+      transition: transform 0.06s ease;
+      user-select: none;
+    }
+
+    .cpr-click-target:active {
+      transform: scale(0.92);
+    }
+
+    .boost-meter-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 7px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+
+    .boost-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pubg-gold), var(--pubg-green));
+      transition: width 0.2s ease;
+    }
+
+    /* Подвал навигации */
+    .stage-bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.2rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-tac);
+    }
+
+    /* ==========================================================================
+       6. ФИНАЛЬНЫЕ ЭКРАНЫ МАТЧА (CHICKEN DINNER / SURVIVOR / BLUE ZONE)
+       ========================================================================== */
+    .final-match-card {
+      border-radius: 14px;
+      padding: 2rem 1.25rem;
+      text-align: center;
+      background: var(--bg-steel);
+      border: 2.5px solid var(--pubg-gold);
+      box-shadow: 0 0 45px rgba(242, 169, 0, 0.25);
+    }
+
+    .final-match-card.tier-silver {
+      border-color: var(--pubg-cyan);
+      box-shadow: 0 0 40px rgba(0, 210, 255, 0.22);
+    }
+
+    .final-match-card.tier-lost {
+      border-color: var(--pubg-red);
+      box-shadow: 0 0 40px rgba(230, 57, 70, 0.28);
+    }
+
+    .final-banner-title {
+      font-family: var(--font-pubg);
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+      margin: 0.65rem 0 0.35rem;
+    }
+
+    .final-stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+      text-align: left;
+    }
+
+    .stat-box {
+      background: var(--bg-armor);
+      border: 1px solid var(--border-tac);
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+
+    /* Компактный док преподавателя */
+    .teacher-controls {
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      z-index: 180;
+      display: flex;
+      gap: 0.4rem;
+      background: rgba(14, 17, 21, 0.94);
+      border: 1px solid var(--pubg-gold);
+      padding: 0.35rem 0.55rem;
+      border-radius: 8px;
+    }
+
+    .ctrl-mini {
+      background: var(--bg-armor);
+      color: var(--text-primary);
+      border: 1px solid var(--border-tac);
+      border-radius: 4px;
+      padding: 0.3rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-mini:hover {
+      border-color: var(--pubg-gold);
+      color: var(--pubg-gold);
+    }
+
+    @media (max-width: 860px) {
+      .bleed-sim-grid, .sim3-split {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- КИЛЛ-ФИД УВЕДОМЛЕНИЙ -->
+  <div class="killfeed-container" id="killfeed"></div>
+
+  <!-- ========================================================================
+       ВЕРХНИЙ БОЕВОЙ HUD PUBG MOBILE
+       ======================================================================== -->
+  <header class="ranked-hud">
+    <div class="hud-logo-group">
+      <!-- Главный SVG-логотип: Шлем 3-го уровня + Медицинский прицел -->
+      <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+        <defs>
+          <linearGradient id="helmGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3a434e" />
+            <stop offset="100%" stop-color="#181d23" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill="#0e1115" stroke="#f2a900" stroke-width="2.5" />
+        <!-- Купол шлема 3 уровня -->
+        <path d="M14,34 C14,18 22,12 32,12 C42,12 50,18 50,34 L50,48 L14,48 Z" fill="url(#helmGrad)" stroke="#f2a900" stroke-width="2" />
+        <!-- Забрало -->
+        <rect x="18" y="29" width="28" height="12" rx="2" fill="#0e1115" stroke="#00d2ff" stroke-width="1.5" />
+        <rect x="22" y="33" width="20" height="4" fill="#00d2ff" />
+        <!-- Медицинский крест-прицел на лбу шлема -->
+        <path d="M32,16 L32,24 M28,20 L36,20" stroke="#e63946" stroke-width="2.8" stroke-linecap="round" />
+      </svg>
+      <div class="logo-title-block">
+        <span class="logo-main-text">PUBG MOBILE: TACTICAL MEDIC 112</span>
+        <span class="logo-sub-text">RANKED FPP // ОБЗР 11 КЛАСС</span>
+      </div>
+    </div>
+
+    <div class="hud-nav-pills" id="hudNavPills">
+      <span class="nav-pill active" data-s="0">0. ПЕРИМЕТР</span>
+      <span class="nav-pill" data-s="1">1. C-A-B-C</span>
+      <span class="nav-pill" data-s="2">2. ТУРНИКЕТ</span>
+      <span class="nav-pill" data-s="3">3. СЛР И ОЖОГ</span>
+      <span class="nav-pill" data-s="4">4. ЭКЗАМЕН</span>
+    </div>
+
+    <div class="hud-telemetry">
+      <!-- Динамический шеврон ранга -->
+      <div class="rank-widget">
+        <div id="hudRankSvg"></div>
+        <div class="rank-meta">
+          <span class="rank-label">ТЕКУЩИЙ РАНГ</span>
+          <span class="rank-name" id="hudRankName">БРОНЗА</span>
+        </div>
+      </div>
+
+      <div class="zone-widget" title="Таймер сужения Синей зоны (45:00)">
+        <span>🔵 ЗОНА:</span>
+        <span id="zoneClock">45:00</span>
+      </div>
+
+      <div class="score-widget" id="hudScoreText">0.0 / 5.0</div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       ОСНОВНОЙ КОНТЕЙНЕР ЭТАПОВ
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         ЭТАП 0: ЛОББИ — ПРАВОВОЙ СТАТУС И СКАНЕР СЕКТОРА ДТП (0.5 БАЛЛА)
+         ====================================================================== -->
+    <section class="stage-screen active" id="stage-0">
+      <div class="phase-switch-bar">
+        <div>
+          <div class="stage-overtitle">ВВОДНЫЙ БЛОК // МАКСИМУМ 0.5 БАЛЛА</div>
+          <h1 class="stage-headline">ПРАВОВЫЕ ОСНОВЫ И ОЦЕНКА ПЕРИМЕТРА</h1>
+        </div>
+        <div class="phase-tabs">
+          <button class="phase-tab-btn active" id="tab-0-brief" onclick="switchSubPhase(0, 'brief')">1. ТАКТИЧЕСКИЙ БРИФИНГ</button>
+          <button class="phase-tab-btn" id="tab-0-sim" onclick="switchSubPhase(0, 'sim')">2. БОЕВАЯ СИМУЛЯЦИЯ</button>
+        </div>
+      </div>
+
+      <!-- ШАГ 1: БРИФИНГ -->
+      <div class="briefing-panel" id="brief-0">
+        <div class="briefing-banner-top">
+          <span class="tag-intel">РАЗВЕДДАННЫЕ // ФЗ-323 СТАТЬЯ 31</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--pubg-gold);">ИЗУЧИ СХЕМУ ПЕРЕД ВЫХОДОМ В СЕКТОР</span>
+        </div>
+
+        <div class="infographic-grid">
+          <div class="info-block cyan-accent">
+            <div class="info-num">01. ЧТО ТАКОЕ ПЕРВАЯ ПОМОЩЬ</div>
+            <div class="info-text">
+              Комплекс срочных простейших мероприятий по спасению жизни человека до приезда бригады скорой помощи. Оказывается <strong>без применения лекарственных препаратов</strong> любым очевидцем (ст. 31 ФЗ-323).
+            </div>
+          </div>
+
+          <div class="info-block red-accent">
+            <div class="info-num">02. ЗОЛОТОЕ ПРАВИЛО ТАКТИКИ</div>
+            <div class="info-text">
+              <strong>Сначала личная безопасность спасателя!</strong> Приближаться к пострадавшему разрешено только после устранения угроз: <span class="highlight-digit">ток</span>, <span class="highlight-digit">огонь/топливо</span>, <span class="highlight-digit">движущийся транспорт</span>, обрушение.
+            </div>
+          </div>
+
+          <div class="info-block green-accent">
+            <div class="info-num">03. ПЕРВИЧНЫЙ КОНТАКТ</div>
+            <div class="info-text">
+              Обеспечив безопасность: 1) Окликни пострадавшего и аккуратно встряхни за плечи (проверка сознания); 2) Запрокинь голову и за <span class="highlight-digit">10 секунд</span> оцени дыхание («Вижу, слышу, ощущаю»); 3) Вызови <span class="highlight-digit">112</span>.
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: right;">
+          <button class="btn-gold" onclick="switchSubPhase(0, 'sim')">ПЕРЕЙТИ В БОЕВУЮ СИМУЛЯЦИЮ: СКАНЕР ДТП ▶</button>
+        </div>
+      </div>
+
+      <!-- ШАГ 2: СИМУЛЯЦИЯ «СКАНЕР СЕКТОРА ДТП» -->
+      <div class="sim-panel" id="sim-0">
+        <div class="briefing-banner-top">
+          <span class="tag-intel">ЗАДАНИЕ: ОБЕЗВРЕДЬ 3 УГРОЗЫ НА КАРТЕ ЗА 15 СЕКУНД</span>
+          <span class="zone-widget">⏱️ ТАЙМЕР СЕКТОРА: <span id="dtpTimer">15</span> СЕК</span>
+        </div>
+
+        <p style="font-size: 0.94rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+          Кликни по всем <strong>3 источникам опасности</strong> на схеме ДТП (оборванный провод в луже, утечка топлива, встречный автомобиль), прежде чем нажать кнопку <strong>«ПОДОЙТИ К ПОСТРАДАВШЕМУ»</strong>!
+        </p>
+
+        <div class="dtp-scene-wrap">
+          <svg viewBox="0 0 800 300" width="100%" height="260" preserveAspectRatio="xMidYMid slice">
+            <!-- Дорожное полотно и разметка -->
+            <rect width="800" height="300" fill="#161b22" />
+            <rect x="0" y="90" width="800" height="140" fill="#222831" />
+            <line x1="0" y1="160" x2="800" y2="160" stroke="#f2a900" stroke-width="3" stroke-dasharray="22 16" />
+
+            <!-- Разбитый автомобиль -->
+            <rect x="260" y="105" width="150" height="65" rx="10" fill="#39424e" stroke="#fff" stroke-width="2" />
+            <polygon points="390,110 415,120 410,165 390,168" fill="#e63946" />
+            <text x="335" y="142" fill="#fff" font-family="Oswald" font-size="15" text-anchor="middle">АВАРИЙНОЕ АВТО</text>
+
+            <!-- Пострадавший на обочине -->
+            <circle cx="485" cy="245" r="14" fill="#ffb088" stroke="#fff" stroke-width="2" />
+            <rect x="455" y="260" width="60" height="22" rx="6" fill="#00d2ff" />
+            <text x="485" y="275" fill="#0e1115" font-family="Oswald" font-size="12" font-weight="700" text-anchor="middle">ПОСТРАДАВШИЙ</text>
+
+            <!-- УГРОЗА 1: Оборванный электропровод в луже -->
+            <g class="hazard-marker" id="haz-1" onclick="neutralizeHazard(1)">
+              <ellipse cx="170" cy="245" rx="52" ry="22" fill="rgba(0, 210, 255, 0.25)" stroke="#00d2ff" stroke-width="2" />
+              <path d="M110,15 Q140,140 170,245" fill="none" stroke="#ffd166" stroke-width="3.5" />
+              <circle cx="170" cy="245" r="18" fill="rgba(230, 57, 70, 0.85)" stroke="#fff" stroke-width="2" />
+              <text x="170" y="250" fill="#fff" font-family="Oswald" font-size="14" text-anchor="middle">⚡ ТОК</text>
+            </g>
+
+            <!-- УГРОЗА 2: Разлив топлива под капотом -->
+            <g class="hazard-marker" id="haz-2" onclick="neutralizeHazard(2)">
+              <ellipse cx="425" cy="182" rx="44" ry="18" fill="rgba(242, 169, 0, 0.35)" stroke="#f2a900" stroke-width="2" />
+              <circle cx="425" cy="182" r="18" fill="rgba(230, 57, 70, 0.85)" stroke="#fff" stroke-width="2" />
+              <text x="425" y="187" fill="#fff" font-family="Oswald" font-size="13" text-anchor="middle">🔥 БЕНЗИН</text>
+            </g>
+
+            <!-- УГРОЗА 3: Движущийся транспорт на встречной полосе -->
+            <g class="hazard-marker" id="haz-3" onclick="neutralizeHazard(3)">
+              <rect x="610" y="102" width="135" height="48" rx="8" fill="#1e242b" stroke="#e63946" stroke-width="2.5" />
+              <polygon points="610,112 585,118 585,134 610,140" fill="#ffd166" />
+              <text x="678" y="131" fill="#fff" font-family="Oswald" font-size="13" text-anchor="middle">🚗 ТРАНСПОРТ</text>
+            </g>
+          </svg>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="font-family: var(--font-mono); font-weight: 800; color: var(--pubg-gold);" id="dtpStatusText">
+            ОБЕЗВРЕЖЕНО УГРОЗ: 0 / 3
+          </div>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <button class="btn-tac" style="border-color: var(--pubg-cyan);" onclick="approachVictim()">
+              🏃 ПОДОЙТИ К ПОСТРАДАВШЕМУ
+            </button>
+            <button class="btn-gold" id="btnNext1" disabled onclick="goToStage(1)">ДАЛЕЕ: ЭТАП 1 (C-A-B-C) ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ЭТАП 1: ПРОТОКОЛ C-A-B-C И ТРИАЖ (1.0 БАЛЛ)
+         ====================================================================== -->
+    <section class="stage-screen" id="stage-1">
+      <div class="phase-switch-bar">
+        <div>
+          <div class="stage-overtitle">ЭТАП 01 // МАКСИМУМ 1.0 БАЛЛ</div>
+          <h2 class="stage-headline">ПРОТОКОЛ C-A-B-C И МЕДИЦИНСКИЙ ТРИАЖ</h2>
+        </div>
+        <div class="phase-tabs">
+          <button class="phase-tab-btn active" id="tab-1-brief" onclick="switchSubPhase(1, 'brief')">1. ТАКТИЧЕСКИЙ БРИФИНГ</button>
+          <button class="phase-tab-btn" id="tab-1-sim" onclick="switchSubPhase(1, 'sim')">2. БОЕВАЯ СИМУЛЯЦИЯ</button>
+        </div>
+      </div>
+
+      <!-- БРИФИНГ ЭТАПА 1 -->
+      <div class="briefing-panel" id="brief-1">
+        <div class="briefing-banner-top">
+          <span class="tag-intel">ТАКТИЧЕСКИЙ АЛГОРИТМ ПРИОРИТЕТА СПАСЕНИЯ</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--pubg-gold);">C — A — B — C</span>
+        </div>
+
+        <div class="infographic-grid">
+          <div class="info-block red-accent">
+            <div class="info-num">C — CRITICAL BLEEDING</div>
+            <div class="info-text">
+              <strong>Критическое кровотечение:</strong> При массивной артериальной кровопотере смерть наступает за <span class="highlight-digit">2–3 минуты</span>. Останавливается в первую очередь (пальцевое прижатие, турникет/жгут).
+            </div>
+          </div>
+
+          <div class="info-block cyan-accent">
+            <div class="info-num">A — AIRWAYS (ДЫХАТЕЛЬНЫЕ ПУТИ)</div>
+            <div class="info-text">
+              <strong>Проходимость путей:</strong> У человека без сознания на спине западает язык. Запрокинь голову (одна рука на лоб, два пальца под подбородок) или выдвини нижнюю челюсть.
+            </div>
+          </div>
+
+          <div class="info-block">
+            <div class="info-num">B — BREATHING (ДЫХАНИЕ)</div>
+            <div class="info-text">
+              <strong>Оценка дыхания за 10 секунд:</strong> Наклонись ухом ко рту пострадавшего, смотри на экскурсию грудной клетки. Норма — <span class="highlight-digit">2–3 вдоха</span> за 10 секунд.
+            </div>
+          </div>
+
+          <div class="info-block green-accent">
+            <div class="info-num">C — CIRCULATION (КРОВООБРАЩЕНИЕ)</div>
+            <div class="info-text">
+              <strong>Если дыхания нет:</strong> Вызов <span class="highlight-digit">112</span> и немедленная СЛР (<span class="highlight-digit">30:2</span>). <strong>Если дыхание есть:</strong> перевод в устойчивое боковое положение (УБП).
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: right;">
+          <button class="btn-gold" onclick="switchSubPhase(1, 'sim')">ПЕРЕЙТИ В СИМУЛЯЦИЮ: СОРТИРОВКА В КРАСНОЙ ЗОНЕ ▶</button>
+        </div>
+      </div>
+
+      <!-- СИМУЛЯЦИЯ ЭТАПА 1 -->
+      <div class="sim-panel" id="sim-1">
+        <div class="briefing-banner-top">
+          <span class="tag-intel">КЛИКАЙ ПО КАРТОЧКАМ БОЙЦОВ В СТРОГОМ ПОРЯДКЕ ОЧЕРЕДНОСТИ (1 → 4)</span>
+          <span style="font-family: var(--font-mono); font-weight: 800; color: var(--pubg-green);" id="s1ScoreReadout">0.00 / 1.00 БАЛЛА</span>
+        </div>
+
+        <div class="squad-triage-list" id="triageCardsContainer"></div>
+
+        <div class="stage-bottom-bar">
+          <div style="font-family: var(--font-mono); font-weight: 800; color: var(--pubg-gold);" id="s1ProgressText">
+            Определена очередность: 0 из 4
+          </div>
+          <button class="btn-gold" id="btnNext2" disabled onclick="goToStage(2)">ДАЛЕЕ: ЭТАП 2 (КОНТРОЛЬ КРОВОПОТЕРИ) ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ЭТАП 2: КОНТРОЛЬ КРОВОПОТЕРИ — ТУРНИКЕТ И ТАМПОНАДА (1.0 БАЛЛ)
+         ====================================================================== -->
+    <section class="stage-screen" id="stage-2">
+      <div class="phase-switch-bar">
+        <div>
+          <div class="stage-overtitle">ЭТАП 02 // МАКСИМУМ 1.0 БАЛЛ</div>
+          <h2 class="stage-headline">ОСТАНОВКА КРОВОТЕЧЕНИЯ: ТУРНИКЕТ И ЖГУТ</h2>
+        </div>
+        <div class="phase-tabs">
+          <button class="phase-tab-btn active" id="tab-2-brief" onclick="switchSubPhase(2, 'brief')">1. ТАКТИЧЕСКИЙ БРИФИНГ</button>
+          <button class="phase-tab-btn" id="tab-2-sim" onclick="switchSubPhase(2, 'sim')">2. БОЕВАЯ СИМУЛЯЦИЯ</button>
+        </div>
+      </div>
+
+      <!-- БРИФИНГ ЭТАПА 2 -->
+      <div class="briefing-panel" id="brief-2">
+        <div class="briefing-banner-top">
+          <span class="tag-intel">ПРАВИЛА РАБОТЫ С АРТЕРИАЛЬНЫМ КРОВОТЕЧЕНИЕМ</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--pubg-red);">ПРИЗНАК: АЛАЯ ПУЛЬСИРУЮЩАЯ СТРУЯ</span>
+        </div>
+
+        <div class="infographic-grid">
+          <div class="info-block red-accent">
+            <div class="info-num">ШАГ 1: ПАЛЬЦЕВОЕ ПРИЖАТИЕ</div>
+            <div class="info-text">
+              Мгновенно прижми артерию кулаком или пальцами <strong>выше раны</strong> к кости (бедренную в паху, плечевую с внутренней стороны плеча), чтобы выиграть время для подготовки жгута.
+            </div>
+          </div>
+
+          <div class="info-block">
+            <div class="info-num">ШАГ 2: НАЛОЖЕНИЕ ТУРНИКЕТА</div>
+            <div class="info-text">
+              Накладывается <strong>только выше раны на <span class="highlight-digit">5–7 см</span></strong> (ближе к сердцу), поверх одежды или ткани. Первый тур — самый тугой, до исчезновения пульса ниже жгута и остановки крови.
+            </div>
+          </div>
+
+          <div class="info-block cyan-accent">
+            <div class="info-num">ШАГ 3: ЗАПИСКА СО ВРЕМЕНЕМ</div>
+            <div class="info-text">
+              Обязательно зафиксируй точное время наложения! Максимальное время: летом — не более <span class="highlight-digit">60 минут</span>, зимой — не более <span class="highlight-digit">30 минут</span>. Жгут не закрывать одеждой!
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: right;">
+          <button class="btn-gold" onclick="switchSubPhase(2, 'sim')">ПЕРЕЙТИ В СИМУЛЯЦИЮ: СПАСЕНИЕ РАНЕНОГО ▶</button>
+        </div>
+      </div>
+
+      <!-- СИМУЛЯЦИЯ ЭТАПА 2 -->
+      <div class="sim-panel" id="sim-2">
+        <div class="briefing-banner-top">
+          <span class="tag-intel">АРТЕРИАЛЬНОЕ КРОВОТЕЧЕНИЕ ПРАВОГО БЕДРА! ОСТАНОВИ ПОТЕРЮ HP</span>
+          <span style="font-family: var(--font-mono); font-weight: 800; color: var(--pubg-red);" id="bleedHpLabel">HP РАНЕНОГО: 100%</span>
+        </div>
+
+        <div class="bleed-sim-grid">
+          <!-- Интерактивный силуэт с зонами наложения -->
+          <div class="mannequin-box">
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--pubg-gold); margin-bottom: 0.35rem;">
+              СХЕМА РАНЕНИЯ (КЛИКНИ ПО ЗОНЕ ДЛЯ ЖГУТА НА ШАГЕ 2)
+            </div>
+            <svg viewBox="0 0 200 280" width="185" height="250">
+              <!-- Силуэт бойца -->
+              <circle cx="100" cy="28" r="18" fill="#293240" stroke="#fff" stroke-width="1.5" />
+              <rect x="72" y="52" width="56" height="82" rx="8" fill="#293240" stroke="#fff" stroke-width="1.5" />
+              <!-- Левая нога -->
+              <rect x="74" y="138" width="22" height="122" rx="6" fill="#293240" stroke="#fff" stroke-width="1.5" />
+              <!-- Правая нога (ранена) -->
+              <rect x="104" y="138" width="22" height="122" rx="6" fill="#293240" stroke="#fff" stroke-width="1.5" />
+
+              <!-- ЗОНА А: ВЫШЕ РАНЫ (ВЕРХНЯЯ ТРЕТЬ БЕДРА — ПРАВИЛЬНО) -->
+              <g id="zone-above" style="cursor: pointer;" onclick="selectBodyZone('above')">
+                <rect x="101" y="144" width="28" height="24" rx="4" fill="rgba(0, 210, 255, 0.28)" stroke="#00d2ff" stroke-width="2" />
+                <text x="158" y="160" fill="#00d2ff" font-family="Oswald" font-size="11">◀ ЗОНА А (ВЫШЕ)</text>
+              </g>
+
+              <!-- САМА РАНА (СЕРЕДИНА БЕДРА) -->
+              <circle cx="115" cy="184" r="9" fill="#e63946" stroke="#ffd166" stroke-width="2" />
+              <text x="158" y="188" fill="#e63946" font-family="Oswald" font-size="11">◀ РАНА БЕДРА</text>
+
+              <!-- ЗОНА Б: НИЖЕ РАНЫ (ГОЛЕНЬ — ОШИБКА) -->
+              <g id="zone-below" style="cursor: pointer;" onclick="selectBodyZone('below')">
+                <rect x="101" y="210" width="28" height="24" rx="4" fill="rgba(242, 169, 0, 0.2)" stroke="#f2a900" stroke-width="1.5" />
+                <text x="158" y="226" fill="#f2a900" font-family="Oswald" font-size="11">◀ ЗОНА Б (НИЖЕ)</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Панель пошагового выбора из инвентаря PUBG -->
+          <div>
+            <div style="background: rgba(230, 57, 70, 0.14); border-left: 4px solid var(--pubg-red); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
+              <div style="font-family: var(--font-pubg); font-size: 1.1rem; color: var(--pubg-gold);" id="bleedStepPrompt">
+                ТЕКУЩИЙ ШАГ 1 / 3: Выбери экстренное действие в первые секунды!
+              </div>
+              <div style="font-size: 0.86rem; color: var(--text-secondary);" id="bleedStepSub">
+                Из бедренной артерии бьет фонтан крови. Нужно немедленно перекрыть сосуд до наложения жгута.
+              </div>
+            </div>
+
+            <div class="loot-wheel-grid">
+              <button class="loot-card-btn" onclick="useBleedLoot('press')">
+                <span style="font-size: 1.6rem;">✊</span>
+                <strong>ПАЛЬЦЕВОЕ ПРИЖАТИЕ</strong>
+                <span style="font-size: 0.74rem; color: var(--text-secondary);">Прижать артерию выше раны</span>
+              </button>
+
+              <button class="loot-card-btn" onclick="useBleedLoot('tourniquet')">
+                <span style="font-size: 1.6rem;">🎗️</span>
+                <strong>ТУРНИКЕТ / ЖГУТ</strong>
+                <span style="font-size: 0.74rem; color: var(--text-secondary);">Остановка артериальной крови</span>
+              </button>
+
+              <button class="loot-card-btn" onclick="useBleedLoot('note')">
+                <span style="font-size: 1.6rem;">📝</span>
+                <strong>ЗАПИСКА СО ВРЕМЕНЕМ</strong>
+                <span style="font-size: 0.74rem; color: var(--text-secondary);">Фиксация часа и минут</span>
+              </button>
+
+              <button class="loot-card-btn" onclick="useBleedLoot('bandage')">
+                <span style="font-size: 1.6rem;">🩹</span>
+                <strong>ОБЫЧНЫЙ БИНТ</strong>
+                <span style="font-size: 0.74rem; color: var(--text-secondary);">Легкая перевязка царапин</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bottom-bar">
+          <div style="font-family: var(--font-mono); font-weight: 800; color: var(--pubg-gold);" id="s2ScoreText">
+            Баллы за Этап 2: 0.0 / 1.0
+          </div>
+          <button class="btn-gold" id="btnNext3" disabled onclick="goToStage(3)">ДАЛЕЕ: ЭТАП 3 (СЛР И ОЖОГИ) ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ЭТАП 3: РЕАНИМАЦИЯ (СЛР) И ТЕРМИЧЕСКИЕ ОЖОГИ (1.5 БАЛЛА)
+         ====================================================================== -->
+    <section class="stage-screen" id="stage-3">
+      <div class="phase-switch-bar">
+        <div>
+          <div class="stage-overtitle">ЭТАП 03 // МАКСИМУМ 1.5 БАЛЛА (0.75 + 0.75)</div>
+          <h2 class="stage-headline">СЕРДЕЧНО-ЛЕГОЧНАЯ РЕАНИМАЦИЯ И ОЖОГИ</h2>
+        </div>
+        <div class="phase-tabs">
+          <button class="phase-tab-btn active" id="tab-3-brief" onclick="switchSubPhase(3, 'brief')">1. ТАКТИЧЕСКИЙ БРИФИНГ</button>
+          <button class="phase-tab-btn" id="tab-3-sim" onclick="switchSubPhase(3, 'sim')">2. БОЕВАЯ СИМУЛЯЦИЯ</button>
+        </div>
+      </div>
+
+      <!-- БРИФИНГ ЭТАПА 3 -->
+      <div class="briefing-panel" id="brief-3">
+        <div class="briefing-banner-top">
+          <span class="tag-intel">СТАНДАРТЫ РЕАНИМАЦИИ И ПОМОЩИ ПРИ ТЕРМИЧЕСКИХ ОЖОГАХ</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--pubg-gold);">ЦИКЛ СЛР: 30 : 2</span>
+        </div>
+
+        <div class="infographic-grid">
+          <div class="info-block red-accent">
+            <div class="info-num">ПАРАМЕТРЫ СЛР (ВЗРОСЛЫЕ)</div>
+            <div class="info-text">
+              • Точка опоры: центр грудной клетки.<br/>
+              • Глубина нажатий: <span class="highlight-digit">5–6 см</span>.<br/>
+              • Частота: <span class="highlight-digit">100–120 уд/мин</span>.<br/>
+              • Соотношение: <span class="highlight-digit">30 нажатий : 2 вдоха</span>.
+            </div>
+          </div>
+
+          <div class="info-block cyan-accent">
+            <div class="info-num">ПРИЕМ ГЕЙМЛИХА (УДУШЬЕ)</div>
+            <div class="info-text">
+              При полной непроходимости дыхательных путей: наклони пострадавшего вперед и нанеси <span class="highlight-digit">5 резких ударов</span> основанием ладони между лопатками, затем <span class="highlight-digit">5 толчков</span> в верхнюю часть живота.
+            </div>
+          </div>
+
+          <div class="info-block green-accent">
+            <div class="info-num">ТЕРМИЧЕСКИЙ ОЖОГ II СТЕПЕНИ</div>
+            <div class="info-text">
+              <strong>ПРАВИЛЬНО:</strong> Охлаждение прохладной проточной водой <span class="highlight-digit">15–20 минут</span> + сухая стерильная нетугая повязка.<br/>
+              <strong>ЗАПРЕЩЕНО:</strong> Масло, сметана, спирт, вскрытие ожоговых пузырей!
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: right;">
+          <button class="btn-gold" onclick="switchSubPhase(3, 'sim')">ПЕРЕЙТИ В СИМУЛЯЦИЮ: РИТМ СЛР И ФИЛЬТР ЛУТА ▶</button>
+        </div>
+      </div>
+
+      <!-- СИМУЛЯЦИЯ ЭТАПА 3 -->
+      <div class="sim-panel" id="sim-3">
+        <div class="sim3-split">
+          <!-- ЧАСТЬ А: РИТМ-СИМУЛЯТОР REVIVE (СЛР 100–120 УД/МИН) -->
+          <div class="cpr-pad-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <span class="tag-intel">ЧАСТЬ А: РИТМ-СИМУЛЯТОР СЛР</span>
+              <span style="font-family: var(--font-mono); font-weight: 800; color: var(--pubg-green);" id="s3aPts">0.00 / 0.75 Б.</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">
+              Кликай по сердцу в ритме <strong>100–120 нажатий/мин</strong> (примерно 2 клика в секунду), чтобы заполнить шкалу <strong>BOOST до 100%</strong>!
+            </p>
+
+            <button class="cpr-click-target" id="cprBtn" onclick="registerCprClick()">
+              <span style="font-size: 2rem;">🫀</span>
+              <span>ЖМИ СЛР</span>
+            </button>
+
+            <div class="boost-meter-track">
+              <div class="boost-meter-fill" id="cprBoostFill"></div>
+            </div>
+            <div style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 800; color: var(--pubg-gold);" id="cprTelemetryText">
+              ТЕКУЩИЙ ТЕМП: ОЖИДАНИЕ СТАРТА (0%)
+            </div>
+          </div>
+
+          <!-- ЧАСТЬ Б: ФИЛЬТР ЛУТА ПРИ ТЕРМИЧЕСКОМ ОЖОГЕ -->
+          <div style="background: var(--bg-armor); border: 1.5px solid var(--pubg-cyan); border-radius: 10px; padding: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <span class="tag-intel">ЧАСТЬ Б: ФИЛЬТР ЛУТА (ОЖОГ II СТЕПЕНИ)</span>
+              <span style="font-family: var(--font-mono); font-weight: 800; color: var(--pubg-green);" id="s3bPts">0.00 / 0.75 Б.</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.55rem;">
+              Выбери из рюкзака <strong>ТОЛЬКО 2 ПРАВИЛЬНЫХ СРЕДСТВА</strong> для первой помощи при ожоге кисти с пузырями:
+            </p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;" id="burnLootGrid">
+              <button class="btn-tac" onclick="pickBurnItem('water', this)">💧 Проточная холодная вода</button>
+              <button class="btn-tac" onclick="pickBurnItem('oil', this)">🧈 Сливочное масло / крем</button>
+              <button class="btn-tac" onclick="pickBurnItem('needle', this)">🪡 Вскрыть пузыри иглой</button>
+              <button class="btn-tac" onclick="pickBurnItem('bandage', this)">🩹 Сухая стерильная повязка</button>
+              <button class="btn-tac" onclick="pickBurnItem('alcohol', this)">🧪 Протереть спиртом</button>
+              <button class="btn-tac" onclick="pickBurnItem('ice', this)">🧊 Приложить чистый лед</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bottom-bar">
+          <div style="font-family: var(--font-mono); font-weight: 800; color: var(--pubg-gold);" id="s3TotalText">
+            Баллы за Этап 3: 0.0 / 1.5
+          </div>
+          <button class="btn-gold" onclick="goToStage(4)">ФИНАЛЬНЫЙ КРУГ: ЭКЗАМЕН ЗАВОЕВАТЕЛЯ (1.0 БАЛЛ) ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ЭТАП 4: ФИНАЛЬНЫЙ КРУГ — ЭКЗАМЕН ЗАВОЕВАТЕЛЯ (1.0 БАЛЛ)
+         ====================================================================== -->
+    <section class="stage-screen" id="stage-4">
+      <div class="phase-switch-bar">
+        <div>
+          <div class="stage-overtitle">ЭТАП 04 // РЕШАЮЩИЙ РАУНД (МАКСИМУМ 1.0 БАЛЛ)</div>
+          <h2 class="stage-headline">ФИНАЛЬНЫЙ КРУГ: ЭКЗАМЕН ЗАВОЕВАТЕЛЯ</h2>
+        </div>
+        <div class="zone-widget">🔵 ДО СХЛОПЫВАНИЯ: <span id="examClock">20</span> СЕК</div>
+      </div>
+
+      <div class="sim-panel active" id="examBox"></div>
+    </section>
+
+    <!-- ======================================================================
+         ЭТАП 5: ФИНАЛЬНЫЙ ЭКРАН МАТЧА (CHICKEN DINNER / SURVIVOR / LOST)
+         ====================================================================== -->
+    <section class="stage-screen" id="stage-5">
+      <div class="final-match-card" id="finalMatchCard">
+        <div id="finalMedalSvg"></div>
+        <div class="final-banner-title" id="finalMainBanner">WINNER WINNER CHICKEN DINNER!</div>
+        <div style="font-family: var(--font-pubg); font-size: 1.45rem; color: var(--pubg-cyan); letter-spacing: 0.05em;" id="finalSubRank">
+          ИТОГОВЫЙ РАНГ: ЗАВОЕВАТЕЛЬ (CONQUEROR)
+        </div>
+
+        <div style="margin: 1rem 0;">
+          <span style="font-family: var(--font-pubg); font-size: 2.3rem; color: var(--pubg-gold); background: rgba(0,0,0,0.45); padding: 0.35rem 1.2rem; border-radius: 8px; border: 1.5px solid var(--pubg-gold);" id="finalScoreSummary">
+            РЕЙТИНГ: 5.0 / 5.0 — ОЦЕНКА «5»
+          </span>
+        </div>
+
+        <div class="final-stats-row" id="finalStatsBreakdown"></div>
+
+        <button class="btn-gold" onclick="location.reload()">🔄 ЗАПУСТИТЬ НОВЫЙ РЕЙТИНГОВЫЙ МАТЧ</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ПАНЕЛЬ ИНСТРУКТОРА (УЧИТЕЛЯ) -->
+  <div class="teacher-controls">
+    <button class="ctrl-mini" onclick="prevStage()">◀ ЭТАП</button>
+    <button class="ctrl-mini" onclick="nextStage()">ЭТАП ▶</button>
+    <button class="ctrl-mini" onclick="location.reload()">СБРОС</button>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       ГЛОБАЛЬНОЕ СОСТОЯНИЕ ИГРЫ (11 КЛАСС — HARDCORE RANKED)
+       ========================================================================== */
+    const state = {
+      stage: 0,
+      zoneSeconds: 45 * 60,
+      scores: {
+        s0: 0,
+        s1: 0,
+        s2: 0,
+        s3a: 0,
+        s3b: 0,
+        s4: 0
+      },
+      // Этап 0
+      hazardsCleared: new Set(),
+      dtpTimeLeft: 15,
+      dtpInterval: null,
+      // Этап 1
+      triageOrderPicked: [],
+      // Этап 2
+      bleedStep: 1, // 1: press, 2: tourniquet, 3: zone, 4: note, 5: done
+      bleedHp: 100,
+      bleedInterval: null,
+      // Этап 3
+      cprTimestamps: [],
+      cprBoost: 0,
+      burnFound: 0,
+      // Этап 4
+      examIdx: 0,
+      examCorrect: 0,
+      examTime: 20,
+      examInterval: null,
+      audioCtx: null
+    };
+
+    const triageFighters = [
+      {
+        id: 1,
+        priority: 1,
+        name: "БОЕЦ #1 (АРТЕРИАЛЬНОЕ КРОВОТЕЧЕНИЕ)",
+        desc: "Глубокое ранение правого бедра, бьет пульсирующая алая струя крови.",
+        hp: 22
+      },
+      {
+        id: 2,
+        priority: 2,
+        name: "БОЕЦ #2 (ОСТАНОВКА ДЫХАНИЯ)",
+        desc: "Без сознания после взрывной волны, грудная клетка неподвижна (0 вдохов за 10 сек).",
+        hp: 35
+      },
+      {
+        id: 3,
+        priority: 3,
+        name: "БОЕЦ #3 (БЕЗ СОЗНАНИЯ, ДЫШИТ)",
+        desc: "Без сознания после удара головой, но дыхание ровное (3 вдоха за 10 сек). Требует УБП.",
+        hp: 65
+      },
+      {
+        id: 4,
+        priority: 4,
+        name: "БОЕЦ #4 (ЗАКРЫТЫЙ ПЕРЕЛОМ)",
+        desc: "В полном сознании, резкая боль и деформация правого предплечья, кровотечения нет.",
+        hp: 85
+      }
+    ];
+
+    const finalExamQuestions = [
+      {
+        q: "1. Пострадавший упал с высоты 4 метров, без сознания, но дыхание сохранено. Как правильно обеспечить проходимость дыхательных путей?",
+        opts: [
+          "Резко запрокинуть голову максимально назад",
+          "Выдвинуть нижнюю челюсть вперед без запрокидывания головы (щадя шейный отдел позвоночника)",
+          "Подложить под голову высокий валик из одежды"
+        ],
+        correct: 1
+      },
+      {
+        q: "2. В каком из перечисленных случаев разрешается прекратить сердечно-легочную реанимацию (СЛР)?",
+        opts: [
+          "Если через 3 минуты не появилось самостоятельное дыхание",
+          "При появлении признаков жизни, прибытии бригады СМП или угрозе жизни самого спасателя",
+          "После выполнения ровно 2 циклов (60 нажатий)"
+        ],
+        correct: 1
+      },
+      {
+        q: "3. Согласно ст. 31 ФЗ-323 «Об основах охраны здоровья граждан», что НЕ входит в перечень мероприятий первой помощи?",
+        opts: [
+          "Остановка наружного кровотечения и придание оптимального положения телу",
+          "Назначение и введение лекарственных препаратов пострадавшему",
+          "Проведение сердечно-легочной реанимации до приезда медиков"
+        ],
+        correct: 1
+      },
+      {
+        q: "4. У подавившегося человека развилась полная обструкция дыхательных путей (не может говорить и кашлять). Ваши действия?",
+        opts: [
+          "Похлопать по спине в положении стоя прямо и дать запить водой",
+          "Наклонить вперед: 5 ударов между лопатками + 5 резких толчков в верхнюю часть живота (прием Геймлиха)",
+          "Уложить на спину и начать искусственное дыхание"
+        ],
+        correct: 1
+      },
+      {
+        q: "5. Пострадавший с общим переохлаждением занесен в теплое помещение. Какое действие категорически ЗАПРЕЩЕНО?",
+        opts: [
+          "Укутать в термоодеяло (спасательное изотермическое покрывало) и дать теплое сладкое питье (если в сознании)",
+          "Интенсивно растирать кожу снегом, спиртом или помещать в горячую ванну",
+          "Снять мокрую одежду и заменить ее на сухую"
+        ],
+        correct: 1
+      }
+    ];
+
+    /* ==========================================================================
+       ЗВУКОВОЙ КЛИК (WEB AUDIO API) И ВИЗУАЛЬНЫЙ КИЛЛ-ФИД
+       ========================================================================== */
+    function playTacBeep(freq = 750, dur = 0.07) {
+      try {
+        if (!state.audioCtx) {
+          state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.16, state.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function pushKillfeed(msg, type = "info") {
+      const box = document.getElementById("killfeed");
+      const item = document.createElement("div");
+      item.className = `kf-item ${type}`;
+      item.textContent = msg;
+      box.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = "0";
+        item.style.transition = "opacity 0.3s";
+        setTimeout(() => item.remove(), 320);
+      }, 3100);
+    }
+
+    function getRankInfo(total) {
+      if (total >= 4.5) return { name: "ЗАВОЕВАТЕЛЬ", color: "#f2a900" };
+      if (total >= 4.0) return { name: "АС-ДОМИНАТОР", color: "#ff6b4a" };
+      if (total >= 3.2) return { name: "АЛМАЗ", color: "#00d2ff" };
+      if (total >= 2.2) return { name: "ЗОЛОТО", color: "#ffd166" };
+      if (total >= 1.0) return { name: "СЕРЕБРО", color: "#cbd5e1" };
+      return { name: "БРОНЗА", color: "#cd7f32" };
+    }
+
+    function renderChevronSvg(color, size = 32) {
+      return `
+        <svg viewBox="0 0 48 48" width="${size}" height="${size}">
+          <polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="#161b22" stroke="${color}" stroke-width="3" />
+          <polyline points="14,22 24,13 34,22" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" />
+          <polyline points="14,31 24,22 34,31" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    function updateHUD() {
+      const s = state.scores;
+      const total = +(s.s0 + s.s1 + s.s2 + s.s3a + s.s3b + s.s4).toFixed(1);
+      document.getElementById("hudScoreText").textContent = `${total.toFixed(1)} / 5.0`;
+
+      const rank = getRankInfo(total);
+      document.getElementById("hudRankName").textContent = rank.name;
+      document.getElementById("hudRankName").style.color = rank.color;
+      document.getElementById("hudRankSvg").innerHTML = renderChevronSvg(rank.color, 32);
+
+      document.querySelectorAll("#hudNavPills .nav-pill").forEach((pill) => {
+        const idx = Number(pill.dataset.s);
+        pill.classList.remove("active", "done");
+        if (idx === state.stage) pill.classList.add("active");
+        else if (idx < state.stage) pill.classList.add("done");
+      });
+    }
+
+    // Таймер Синей зоны 45:00
+    setInterval(() => {
+      if (state.zoneSeconds > 0 && state.stage < 5) {
+        state.zoneSeconds--;
+        const m = String(Math.floor(state.zoneSeconds / 60)).padStart(2, "0");
+        const s = String(state.zoneSeconds % 60).padStart(2, "0");
+        document.getElementById("zoneClock").textContent = `${m}:${s}`;
+      }
+    }, 1000);
+
+    function switchSubPhase(stageNum, sub) {
+      const briefEl = document.getElementById(`brief-${stageNum}`);
+      const simEl = document.getElementById(`sim-${stageNum}`);
+      const tabBrief = document.getElementById(`tab-${stageNum}-brief`);
+      const tabSim = document.getElementById(`tab-${stageNum}-sim`);
+
+      if (sub === "brief") {
+        briefEl.style.display = "block";
+        simEl.classList.remove("active");
+        tabBrief.classList.add("active");
+        tabSim.classList.remove("active");
+      } else {
+        briefEl.style.display = "none";
+        simEl.classList.add("active");
+        tabBrief.classList.remove("active");
+        tabSim.classList.add("active");
+
+        if (stageNum === 0) startDtpTimer();
+        if (stageNum === 1) renderTriageList();
+        if (stageNum === 2) startBleedSimulation();
+      }
+    }
+
+    function goToStage(num) {
+      clearInterval(state.dtpInterval);
+      clearInterval(state.bleedInterval);
+      clearInterval(state.examInterval);
+
+      state.stage = Math.max(0, Math.min(5, num));
+      document.querySelectorAll(".stage-screen").forEach((sc) => sc.classList.remove("active"));
+      document.getElementById(`stage-${state.stage}`).classList.add("active");
+
+      if (state.stage === 4) renderExamQuestion();
+      if (state.stage === 5) renderFinalMatchScreen();
+
+      updateHUD();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function nextStage() { goToStage(state.stage + 1); }
+    function prevStage() { goToStage(state.stage - 1); }
+
+    /* ==========================================================================
+       ЭТАП 0: СКАНЕР СЕКТОРА ДТП (0.5 БАЛЛА)
+       ========================================================================== */
+    function startDtpTimer() {
+      if (state.dtpInterval || state.scores.s0 > 0) return;
+      state.dtpTimeLeft = 15;
+      state.dtpInterval = setInterval(() => {
+        state.dtpTimeLeft--;
+        const el = document.getElementById("dtpTimer");
+        if (el) el.textContent = Math.max(0, state.dtpTimeLeft);
+        if (state.dtpTimeLeft <= 0) {
+          clearInterval(state.dtpInterval);
+          pushKillfeed("⏰ Время разведки истекло! Обезвредь оставшиеся угрозы.", "bad");
+        }
+      }, 1000);
+    }
+
+    function neutralizeHazard(id) {
+      if (state.hazardsCleared.has(id)) return;
+      state.hazardsCleared.add(id);
+      const group = document.getElementById(`haz-${id}`);
+      if (group) {
+        group.style.opacity = "0.28";
+        group.style.pointerEvents = "none";
+      }
+      playTacBeep(920, 0.08);
+      document.getElementById("dtpStatusText").textContent = `ОБЕЗВРЕЖЕНО УГРОЗ: ${state.hazardsCleared.size} / 3`;
+      pushKillfeed(`✅ Угроза сектора №${id} нейтрализована`, "good");
+    }
+
+    function approachVictim() {
+      if (state.hazardsCleared.size < 3) {
+        document.body.classList.add("danger-flash");
+        setTimeout(() => document.body.classList.remove("danger-flash"), 600);
+        playTacBeep(220, 0.25);
+        pushKillfeed("🚨 ОПАСНОСТЬ! Вы подошли к пострадавшему, не устранив все 3 угрозы!", "bad");
+        return;
+      }
+
+      clearInterval(state.dtpInterval);
+      state.scores.s0 = 0.5;
+      playTacBeep(1100, 0.12);
+      document.getElementById("btnNext1").disabled = false;
+      pushKillfeed("🏆 Периметр безопасен! Начислено +0.5 балла", "good");
+      updateHUD();
+    }
+
+    /* ==========================================================================
+       ЭТАП 1: СОРТИРОВКА В КРАСНОЙ ЗОНЕ (1.0 БАЛЛ)
+       ========================================================================== */
+    function renderTriageList() {
+      const container = document.getElementById("triageCardsContainer");
+      if (container.children.length > 0) return;
+
+      // Показываем в перемешанном виде
+      const shuffled = [...triageFighters].sort(() => Math.random() - 0.5);
+      container.innerHTML = shuffled.map((f) => `
+        <div class="fighter-card" id="fcard-${f.id}" onclick="pickTriageFighter(${f.id})">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-family:var(--font-pubg); font-size:1.05rem; color:var(--pubg-gold);">${f.name}</strong>
+            <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--pubg-red);">HP: ${f.hp}%</span>
+          </div>
+          <div class="hp-mini-track">
+            <div class="hp-mini-fill" style="width:${f.hp}%;"></div>
+          </div>
+          <div style="font-size:0.88rem; color:var(--text-secondary); line-height:1.38;">${f.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    function pickTriageFighter(id) {
+      if (state.triageOrderPicked.includes(id)) return;
+      const fighter = triageFighters.find((x) => x.id === id);
+      const expectedPriority = state.triageOrderPicked.length + 1;
+
+      if (fighter.priority === expectedPriority) {
+        state.triageOrderPicked.push(id);
+        const card = document.getElementById(`fcard-${id}`);
+        card.classList.add("picked");
+        card.insertAdjacentHTML("afterbegin", `<div style="font-family:var(--font-mono); font-weight:800; color:var(--pubg-green); margin-bottom:0.25rem;">✓ ОЧЕРЕДЬ №${expectedPriority}</div>`);
+        playTacBeep(880, 0.08);
+
+        state.scores.s1 = +(state.triageOrderPicked.length * 0.25).toFixed(2);
+        document.getElementById("s1ScoreReadout").textContent = `${state.scores.s1.toFixed(2)} / 1.00 БАЛЛА`;
+        document.getElementById("s1ProgressText").textContent = `Определена очередность: ${state.triageOrderPicked.length} из 4`;
+        pushKillfeed(`+0.25 б. Верный приоритет №${expectedPriority}!`, "good");
+
+        if (state.triageOrderPicked.length === 4) {
+          document.getElementById("btnNext2").disabled = false;
+        }
+      } else {
+        playTacBeep(240, 0.2);
+        pushKillfeed(`⚠️ Нарушен протокол C-A-B-C! Сейчас нужен приоритет №${expectedPriority}.`, "bad");
+      }
+      updateHUD();
+    }
+
+    /* ==========================================================================
+       ЭТАП 2: КОНТРОЛЬ КРОВОПОТЕРИ (ТУРНИКЕТ + ЗОНА + ЗАПИСКА = 1.0 БАЛЛ)
+       ========================================================================== */
+    function startBleedSimulation() {
+      if (state.bleedInterval || state.bleedStep === 5) return;
+      state.bleedHp = 100;
+      state.bleedInterval = setInterval(() => {
+        if (state.bleedStep < 5 && state.bleedHp > 15) {
+          state.bleedHp -= 4;
+          document.getElementById("bleedHpLabel").textContent = `HP РАНЕНОГО: ${state.bleedHp}%`;
+        }
+      }, 1000);
+    }
+
+    function useBleedLoot(item) {
+      const prompt = document.getElementById("bleedStepPrompt");
+      const sub = document.getElementById("bleedStepSub");
+
+      if (state.bleedStep === 1) {
+        if (item === "press") {
+          state.bleedStep = 2;
+          state.scores.s2 = 0.3;
+          playTacBeep(840, 0.08);
+          prompt.textContent = "ТЕКУЩИЙ ШАГ 2 / 3: Выбери ТУРНИКЕТ / ЖГУТ из инвентаря!";
+          sub.textContent = "Артерия временно прижата. Теперь нужно наложить кровоостанавливающий жгут.";
+          pushKillfeed("✓ Артерия прижата! (+0.3 б.)", "good");
+        } else {
+          playTacBeep(230, 0.2);
+          pushKillfeed("⚠️ Ошибка! При артериальном фонтане сначала нужно пальцевое прижатие!", "bad");
+        }
+      } else if (state.bleedStep === 2) {
+        if (item === "tourniquet") {
+          state.bleedStep = 3;
+          playTacBeep(880, 0.08);
+          prompt.textContent = "УКАЖИ НА МАНЕКЕНЕ ЗОНУ НАЛОЖЕНИЯ ЖГУТА (ЗОНА А ИЛИ ЗОНА Б)!";
+          sub.textContent = "Кликни на правильную синюю/желтую плашку на ноге пострадавшего слева.";
+          pushKillfeed("Турникет выбран! Укажи зону наложения на бедре.", "info");
+        } else {
+          playTacBeep(230, 0.2);
+          pushKillfeed("⚠️ Обычный бинт не остановит артериальное кровотечение бедра!", "bad");
+        }
+      } else if (state.bleedStep === 4) {
+        if (item === "note") {
+          state.bleedStep = 5;
+          clearInterval(state.bleedInterval);
+          state.scores.s2 = 1.0;
+          playTacBeep(1120, 0.14);
+          document.getElementById("bleedHpLabel").style.color = "var(--pubg-green)";
+          document.getElementById("bleedHpLabel").textContent = `КРОВОТЕЧЕНИЕ ОСТАНОВЛЕНО (HP: ${state.bleedHp}%)`;
+          prompt.textContent = "🏆 ПРОТОКОЛ ОСТАНОВКИ КРОВОПОТЕРИ ВЫПОЛНЕН!";
+          sub.textContent = "Жгут наложен выше раны на 5–7 см, время зафиксировано (летом до 60 мин, зимой до 30 мин).";
+          document.getElementById("s2ScoreText").textContent = "Баллы за Этап 2: 1.0 / 1.0";
+          document.getElementById("btnNext3").disabled = false;
+          pushKillfeed("🏆 +1.0 балл за спасение раненого!", "good");
+        } else {
+          playTacBeep(230, 0.2);
+          pushKillfeed("⚠️ Жгут уже наложен! Не забудь прикрепить записку с точным временем!", "bad");
+        }
+      }
+      updateHUD();
+    }
+
+    function selectBodyZone(zone) {
+      if (state.bleedStep !== 3) {
+        pushKillfeed("Сначала выбери «Турникет / Жгут» в инвентаре справа!", "info");
+        return;
+      }
+
+      if (zone === "above") {
+        state.bleedStep = 4;
+        state.scores.s2 = 0.7;
+        playTacBeep(960, 0.1);
+        document.getElementById("bleedStepPrompt").textContent = "ТЕКУЩИЙ ШАГ 3 / 3: Зафиксируй время наложения!";
+        document.getElementById("bleedStepSub").textContent = "Выбери «Записка со временем» в инвентаре, чтобы медики 112 знали срок наложения жгута.";
+        pushKillfeed("✓ Верно! Жгут наложен выше раны на 5–7 см (+0.4 б.)", "good");
+      } else {
+        playTacBeep(220, 0.22);
+        pushKillfeed("🚨 ОШИБКА! Жгут нельзя накладывать ниже раны — кровь продолжает идти!", "bad");
+      }
+      updateHUD();
+    }
+
+    /* ==========================================================================
+       ЭТАП 3: РИТМ-СИМУЛЯТОР СЛР (0.75 Б.) + ФИЛЬТР ЛУТА ПРИ ОЖОГЕ (0.75 Б.)
+       ========================================================================== */
+    function registerCprClick() {
+      const now = Date.now();
+      playTacBeep(780, 0.05);
+      state.cprTimestamps.push(now);
+      if (state.cprTimestamps.length > 6) {
+        state.cprTimestamps.shift();
+      }
+
+      const telemetry = document.getElementById("cprTelemetryText");
+      if (state.cprTimestamps.length >= 2) {
+        const intervals = [];
+        for (let i = 1; i < state.cprTimestamps.length; i++) {
+          intervals.push(state.cprTimestamps[i] - state.cprTimestamps[i - 1]);
+        }
+        const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        const bpm = Math.round(60000 / avgMs);
+
+        if (bpm >= 95 && bpm <= 130) {
+          state.cprBoost = Math.min(100, state.cprBoost + 8);
+          telemetry.style.color = "var(--pubg-green)";
+          telemetry.textContent = `ИДЕАЛЬНЫЙ РИТМ: ${bpm} УД/МИН (BOOST: ${state.cprBoost}%)`;
+        } else {
+          state.cprBoost = Math.min(100, state.cprBoost + 3);
+          telemetry.style.color = "var(--pubg-gold)";
+          telemetry.textContent = `ТЕМП: ${bpm} УД/МИН (ДЕРЖИ 100–120! BOOST: ${state.cprBoost}%)`;
+        }
+      }
+
+      document.getElementById("cprBoostFill").style.width = `${state.cprBoost}%`;
+
+      if (state.cprBoost >= 100 && state.scores.s3a < 0.75) {
+        state.scores.s3a = 0.75;
+        document.getElementById("s3aPts").textContent = "0.75 / 0.75 Б.";
+        telemetry.textContent = "🏆 СЕРДЦЕ ЗАПУЩЕНО! BOOST 100% (+0.75 БАЛЛА)";
+        pushKillfeed("🏆 СЛР выполнена в заданном ритме! +0.75 б.", "good");
+        updateStage3Total();
+      }
+    }
+
+    function pickBurnItem(type, btn) {
+      if (btn.disabled) return;
+      btn.disabled = true;
+
+      if (type === "water" || type === "bandage") {
+        btn.classList.add("correct");
+        state.burnFound++;
+        playTacBeep(920, 0.08);
+        pushKillfeed("✓ Верное средство при термическом ожоге!", "good");
+
+        if (state.burnFound === 2) {
+          state.scores.s3b = 0.75;
+          document.getElementById("s3bPts").textContent = "0.75 / 0.75 Б.";
+          document.querySelectorAll("#burnLootGrid button").forEach((b) => (b.disabled = true));
+          pushKillfeed("🏆 Ожог обработан по стандарту! +0.75 б.", "good");
+        }
+      } else {
+        btn.classList.add("wrong");
+        playTacBeep(220, 0.2);
+        pushKillfeed("🚨 ОПАСНО! Масло, спирт, лед и вскрытие пузырей при ожоге ЗАПРЕЩЕНЫ!", "bad");
+      }
+      updateStage3Total();
+    }
+
+    function updateStage3Total() {
+      const sum3 = +(state.scores.s3a + state.scores.s3b).toFixed(2);
+      document.getElementById("s3TotalText").textContent = `Баллы за Этап 3: ${sum3} / 1.5`;
+      updateHUD();
+    }
+
+    /* ==========================================================================
+       ЭТАП 4: ФИНАЛЬНЫЙ КРУГ — ЭКЗАМЕН ЗАВОЕВАТЕЛЯ (5 ВОПРОСОВ = 1.0 БАЛЛ)
+       ========================================================================== */
+    function renderExamQuestion() {
+      clearInterval(state.examInterval);
+      const box = document.getElementById("examBox");
+
+      if (state.examIdx >= finalExamQuestions.length) {
+        goToStage(5);
+        return;
+      }
+
+      const item = finalExamQuestions[state.examIdx];
+      state.examTime = 20;
+      document.getElementById("examClock").textContent = state.examTime;
+
+      box.innerHTML = `
+        <div class="briefing-banner-top">
+          <span class="tag-intel">ВОПРОС ${state.examIdx + 1} ИЗ ${finalExamQuestions.length}</span>
+          <span style="font-family:var(--font-mono); font-weight:800; color:var(--pubg-green);">НАБРАНО В РАУНДЕ: ${state.scores.s4.toFixed(1)} / 1.0 Б.</span>
+        </div>
+        <h3 style="font-size:1.18rem; font-weight:700; margin-bottom:1rem; line-height:1.45;">${item.q}</h3>
+        <div style="display:flex; flex-direction:column; gap:0.6rem;">
+          ${item.opts.map((opt, i) => `
+            <button class="btn-tac" style="justify-content:flex-start; text-align:left;" onclick="answerExamQuestion(${i}, this)">
+              <span style="color:var(--pubg-gold); font-family:var(--font-mono);">[0${i + 1}]</span>
+              <span>${opt}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      state.examInterval = setInterval(() => {
+        state.examTime--;
+        const clk = document.getElementById("examClock");
+        if (clk) clk.textContent = Math.max(0, state.examTime);
+        if (state.examTime <= 0) {
+          clearInterval(state.examInterval);
+          pushKillfeed("⏰ Время вышло! Переход к следующему сектору.", "bad");
+          state.examIdx++;
+          renderExamQuestion();
+        }
+      }, 1000);
+    }
+
+    function answerExamQuestion(idx, btn) {
+      clearInterval(state.examInterval);
+      const item = finalExamQuestions[state.examIdx];
+      const allBtns = btn.parentElement.querySelectorAll("button");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (idx === item.correct) {
+        btn.classList.add("correct");
+        state.examCorrect++;
+        state.scores.s4 = +(state.examCorrect * 0.2).toFixed(1);
+        playTacBeep(960, 0.1);
+        pushKillfeed("✅ Точное решение! +0.2 балла", "good");
+      } else {
+        btn.classList.add("wrong");
+        allBtns[item.correct].classList.add("correct");
+        playTacBeep(230, 0.22);
+        pushKillfeed("❌ Тактическая ошибка в расчете!", "bad");
+      }
+
+      updateHUD();
+      setTimeout(() => {
+        state.examIdx++;
+        renderExamQuestion();
+      }, 1150);
+    }
+
+    /* ==========================================================================
+       ЭТАП 5: ИТОГОВЫЙ ЭКРАН МАТЧА (CHICKEN DINNER / SURVIVOR / BLUE ZONE)
+       ========================================================================== */
+    function renderFinalMatchScreen() {
+      const s = state.scores;
+      const total = +(s.s0 + s.s1 + s.s2 + s.s3a + s.s3b + s.s4).toFixed(1);
+
+      const card = document.getElementById("finalMatchCard");
+      const banner = document.getElementById("finalMainBanner");
+      const subRank = document.getElementById("finalSubRank");
+      const scoreSummary = document.getElementById("finalScoreSummary");
+      const medalBox = document.getElementById("finalMedalSvg");
+
+      card.classList.remove("tier-silver", "tier-lost");
+
+      let grade = 2;
+      if (total >= 4.0) {
+        grade = 5;
+        banner.style.color = "var(--pubg-gold)";
+        banner.textContent = "ПОБЕДА! WINNER WINNER CHICKEN DINNER!";
+        subRank.textContent = "ИТОГОВЫЙ РАНГ: ЗАВОЕВАТЕЛЬ (CONQUEROR)";
+        medalBox.innerHTML = renderChevronSvg("#f2a900", 88);
+      } else if (total >= 3.0) {
+        grade = 4;
+        card.classList.add("tier-silver");
+        banner.style.color = "var(--pubg-cyan)";
+        banner.textContent = "ТОП-3! ВЫЖИВШИЙ (SURVIVOR)";
+        subRank.textContent = "ИТОГОВЫЙ РАНГ: АС-МЕДИК";
+        medalBox.innerHTML = renderChevronSvg("#00d2ff", 88);
+      } else {
+        grade = total >= 2.0 ? 3 : 2;
+        card.classList.add("tier-lost");
+        banner.style.color = "var(--pubg-red)";
+        banner.textContent = "ВЫ БЫЛИ УБИТЫ В СИНЕЙ ЗОНЕ (BETTER LUCK NEXT TIME)";
+        subRank.textContent = "ТРЕБУЕТСЯ ПОВТОРНАЯ КАЛИБРОВКА ПРОТОКОЛОВ";
+        medalBox.innerHTML = renderChevronSvg("#e63946", 88);
+      }
+
+      scoreSummary.textContent = `РЕЙТИНГ: ${total.toFixed(1)} / 5.0 — ОЦЕНКА «${grade}»`;
+
+      document.getElementById("finalStatsBreakdown").innerHTML = `
+        <div class="stat-box">
+          <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--pubg-cyan);">ЭТАП 0: ПЕРИМЕТР ДТП</div>
+          <div style="font-family:var(--font-pubg); font-size:1.3rem;">${s.s0.toFixed(1)} / 0.5 Б.</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--pubg-cyan);">ЭТАП 1: ТРИАЖ C-A-B-C</div>
+          <div style="font-family:var(--font-pubg); font-size:1.3rem;">${s.s1.toFixed(1)} / 1.0 Б.</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--pubg-cyan);">ЭТАП 2: ТУРНИКЕТ</div>
+          <div style="font-family:var(--font-pubg); font-size:1.3rem;">${s.s2.toFixed(1)} / 1.0 Б.</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--pubg-cyan);">ЭТАП 3: СЛР И ОЖОГ</div>
+          <div style="font-family:var(--font-pubg); font-size:1.3rem;">${(s.s3a + s.s3b).toFixed(1)} / 1.5 Б.</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--pubg-gold);">ЭТАП 4: ЭКЗАМЕН</div>
+          <div style="font-family:var(--font-pubg); font-size:1.3rem;">${s.s4.toFixed(1)} / 1.0 Б.</div>
+        </div>
+      `;
+    }
+
+    // Инициализация
+    updateHUD();
+  </script>
+</body>
+</html>
